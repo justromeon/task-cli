@@ -1,6 +1,7 @@
 module CLISpec (spec) where
 
 import CLI
+import Data.Text (Text)
 import Options.Applicative
 import Task
 import Test.Hspec
@@ -10,12 +11,20 @@ parse args = case execParserPure defaultPrefs (info commandParser mempty) args o
   Success cmd -> Just cmd
   _ -> Nothing
 
+mustDesc :: Text -> Description
+mustDesc = either error Prelude.id . mkDescription
+
 spec :: Spec
 spec = do
   describe "add" $ do
     it "parses a task description" $ do
-      parse ["add", "Buy milk"] `shouldBe` Just (Add "Buy milk")
-      parse ["add", "--", "-flag"] `shouldBe` Just (Add "-flag")
+      parse ["add", "Buy milk"] `shouldBe` Just (Add (mustDesc "Buy milk"))
+      parse ["add", "  Buy milk  "] `shouldBe` Just (Add (mustDesc "Buy milk"))
+      parse ["add", "--", "-flag"] `shouldBe` Just (Add (mustDesc "-flag"))
+
+    it "rejects empty or whitespace-only descriptions" $ do
+      parse ["add", ""] `shouldBe` Nothing
+      parse ["add", "   "] `shouldBe` Nothing
 
     it "rejects missing or extra arguments" $ do
       parse ["add"] `shouldBe` Nothing

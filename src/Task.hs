@@ -1,7 +1,10 @@
 module Task (
   Task (..),
   Status (..),
+  Description,
   mkStatus,
+  mkDescription,
+  unDescription,
 ) where
 
 import Data.Aeson
@@ -13,7 +16,7 @@ import Numeric.Natural (Natural)
 
 data Task = Task
   { id :: Natural
-  , description :: Text
+  , description :: Description
   , status :: Status
   , createdAt :: UTCTime
   , updatedAt :: UTCTime
@@ -22,6 +25,25 @@ data Task = Task
 
 instance FromJSON Task
 instance ToJSON Task
+
+newtype Description = Description Text
+  deriving (Eq, Show)
+
+instance FromJSON Description where
+  parseJSON = fmap Description . parseJSON
+
+instance ToJSON Description where
+  toJSON (Description t) = toJSON t
+
+mkDescription :: Text -> Either String Description
+mkDescription raw
+  | T.null trimmed = Left "description cannot be empty"
+  | otherwise = Right (Description trimmed)
+ where
+  trimmed = T.strip raw
+
+unDescription :: Description -> Text
+unDescription (Description t) = t
 
 data Status
   = Todo

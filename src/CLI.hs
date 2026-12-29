@@ -1,12 +1,12 @@
 module CLI where
 
-import Data.Text (Text)
+import Data.Text qualified as T
 import Numeric.Natural (Natural)
 import Options.Applicative
 import Task
 
 data Command
-  = Add Text
+  = Add Description
   | Mark Natural Status
   | List (Maybe Status)
   deriving (Eq, Show)
@@ -14,8 +14,11 @@ data Command
 statusParser :: Parser Status
 statusParser = argument (eitherReader mkStatus) (metavar "STATUS")
 
+descriptionParser :: Parser Description
+descriptionParser = argument (eitherReader (mkDescription . T.pack)) (metavar "TASK")
+
 add :: Parser Command
-add = Add <$> strArgument (metavar "TASK")
+add = Add <$> descriptionParser
 
 mark :: Parser Command
 mark = Mark <$> argument auto (metavar "ID") <*> statusParser

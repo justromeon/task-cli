@@ -3,7 +3,6 @@ module Storage where
 import Control.Exception (throwIO, try)
 import Data.Aeson (decodeFileStrict, encodeFile)
 import Data.List (delete, find)
-import Data.Text (Text)
 import Data.Time (UTCTime)
 import Numeric.Natural (Natural)
 import System.IO.Error (isDoesNotExistError)
@@ -22,7 +21,7 @@ fetchTasksBy cond path = do
     Right Nothing -> fail ("Failed to parse JSON in " <> path)
     Right (Just tasks) -> pure $ filter cond tasks
 
-saveTask :: FilePath -> Text -> UTCTime -> IO Natural
+saveTask :: FilePath -> Description -> UTCTime -> IO Natural
 saveTask path desc now = do
   tasks <- fetchTasks path
   let newId = succ $ foldr (\t currentMax -> max t.id currentMax) 0 tasks

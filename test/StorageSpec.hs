@@ -2,6 +2,8 @@ module StorageSpec (spec) where
 
 import Control.Exception (bracket)
 import Data.List (nub)
+import Data.Maybe (mapMaybe)
+import Data.Text (Text)
 import Data.Text qualified as T
 import Data.Time (UTCTime (..), addUTCTime, fromGregorian)
 import Storage
@@ -15,6 +17,9 @@ import Test.QuickCheck (NonNegative (..), ioProperty)
 t1, t2 :: UTCTime
 t1 = UTCTime (fromGregorian 2026 1 1) 0
 t2 = UTCTime (fromGregorian 2026 1 1) 60
+
+mustDesc :: Text -> Description
+mustDesc = either error Prelude.id . mkDescription
 
 withTempFile :: (FilePath -> IO a) -> IO a
 withTempFile action = do
@@ -45,53 +50,54 @@ spec = do
 
     describe "saveTask" $ do
       it "saves tasks with incrementing IDs" $ \path -> do
-        id1 <- saveTask path "First" t1
-        id2 <- saveTask path "Second" t2
+        id1 <- saveTask path (mustDesc "First") t1
+        id2 <- saveTask path (mustDesc "Second") t2
         id1 `shouldBe` 1
         id2 `shouldBe` 2
         tasks <- fetchTasks path
-        tasks `shouldMatchList`
-          [ Task 1 "First" Todo t1 t1
-          , Task 2 "Second" Todo t2 t2
-          ]
+        tasks
+          `shouldMatchList` [ Task 1 (mustDesc "First") Todo t1 t1
+                            , Task 2 (mustDesc "Second") Todo t2 t2
+                            ]
 
     describe "markTask" $ do
       it "updates the task status and updatedAt" $ \path -> do
-        tid <- saveTask path "Buy milk" t1
+        tid <- saveTask path (mustDesc "Buy milk") t1
         markTask path tid Done t2
-        fetchTasks path `shouldReturn`
-          [ Task 1 "Buy milk" Done t1 t2 ]
+        fetchTasks path
+          `shouldReturn` [Task 1 (mustDesc "Buy milk") Done t1 t2]
 
       it "leaves other tasks unchanged" $ \path -> do
-        id1 <- saveTask path "First" t1
-        _ <- saveTask path "Second" t1
+        id1 <- saveTask path (mustDesc "First") t1
+        _ <- saveTask path (mustDesc "Second") t1
         markTask path id1 InProgress t2
         tasks <- fetchTasks path
-        tasks `shouldMatchList`
-          [ Task 1 "First" InProgress t1 t2
-          , Task 2 "Second" Todo t1 t1
-          ]
+        tasks
+          `shouldMatchList` [ Task 1 (mustDesc "First") InProgress t1 t2
+                            , Task 2 (mustDesc "Second") Todo t1 t1
+                            ]
 
       it "does nothing when the task ID does not exist" $ \path -> do
-        _ <- saveTask path "First" t1
+        _ <- saveTask path (mustDesc "First") t1
         markTask path 99 Done t2
-        fetchTasks path `shouldReturn`
-          [ Task 1 "First" Todo t1 t1 ]
+        fetchTasks path
+          `shouldReturn` [Task 1 (mustDesc "First") Todo t1 t1]
 
     describe "fetchTasksBy" $ do
       it "filters tasks by predicate" $ \path -> do
-        id1 <- saveTask path "Todo task" t1
-        id2 <- saveTask path "Done task" t1
+        id1 <- saveTask path (mustDesc "Todo task") t1
+        id2 <- saveTask path (mustDesc "Done task") t1
         markTask path id2 Done t2
-        fetchTasksBy (\t -> t.status == Todo) path `shouldReturn`
-          [ Task id1 "Todo task" Todo t1 t1 ]
-        fetchTasksBy (\t -> t.status == Done) path `shouldReturn`
-          [ Task id2 "Done task" Done t1 t2 ]
+        fetchTasksBy (\t -> t.status == Todo) path
+          `shouldReturn` [Task id1 (mustDesc "Todo task") Todo t1 t1]
+        fetchTasksBy (\t -> t.status == Done) path
+          `shouldReturn` [Task id2 (mustDesc "Done task") Done t1 t2]
 
   describe "properties" $ do
     prop "no two tasks have the same ID" $ \(descriptions :: [String]) -> ioProperty $
       withTempFile $ \path -> do
-        ids <- mapM (\desc -> saveTask path (T.pack desc) t1) (take 10 descriptions)
+        let validDescs = take 10 $ mapMaybe (either (const Nothing) Just . mkDescription . T.pack) descriptions
+        ids <- mapM (\desc -> saveTask path desc t1) validDescs
         mapM_ (\tid -> markTask path tid Done t2) (take 1 ids)
         tasks <- fetchTasks path
         let storedIds = map (.id) tasks
@@ -101,7 +107,7 @@ spec = do
       withTempFile $ \path -> do
         let tCreated = addUTCTime (fromIntegral dt1) t1
             tUpdated = addUTCTime (fromIntegral dt2) tCreated
-        tid <- saveTask path "task" tCreated
+        tid <- saveTask path (mustDesc "task") tCreated
         markTask path tid InProgress tUpdated
         tasks <- fetchTasks path
         pure $ all (\t -> t.updatedAt >= t.createdAt) tasks
