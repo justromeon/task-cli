@@ -12,7 +12,7 @@ parse args = case execParserPure defaultPrefs (info commandParser mempty) args o
   _ -> Nothing
 
 mustDesc :: Text -> Description
-mustDesc = either error Prelude.id . mkDescription
+mustDesc = either error id . mkDescription
 
 spec :: Spec
 spec = do

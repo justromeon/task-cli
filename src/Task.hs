@@ -1,10 +1,14 @@
+{-# LANGUAGE NoFieldSelectors #-}
+
 module Task (
-  Task (..),
+  Task (id, description, status, createdAt, updatedAt),
   Status (..),
   Description,
   mkStatus,
   mkDescription,
   unDescription,
+  newTask,
+  setStatus,
 ) where
 
 import Data.Aeson
@@ -13,6 +17,7 @@ import Data.Text qualified as T
 import Data.Time (UTCTime)
 import GHC.Generics (Generic)
 import Numeric.Natural (Natural)
+import Prelude hiding (id)
 
 data Task = Task
   { id :: Natural
@@ -25,6 +30,12 @@ data Task = Task
 
 instance FromJSON Task
 instance ToJSON Task
+
+newTask :: Natural -> Description -> UTCTime -> Task
+newTask tId desc now = Task tId desc Todo now now
+
+setStatus :: Status -> UTCTime -> Task -> Task
+setStatus s now t = t{status = s, updatedAt = max t.createdAt now}
 
 newtype Description = Description Text
   deriving (Eq, Show)

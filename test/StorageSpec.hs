@@ -19,7 +19,7 @@ t1 = UTCTime (fromGregorian 2026 1 1) 0
 t2 = UTCTime (fromGregorian 2026 1 1) 60
 
 mustDesc :: Text -> Description
-mustDesc = either error Prelude.id . mkDescription
+mustDesc = either error id . mkDescription
 
 withTempFile :: (FilePath -> IO a) -> IO a
 withTempFile action = do
@@ -56,8 +56,8 @@ spec = do
         id2 `shouldBe` 2
         tasks <- fetchTasks path
         tasks
-          `shouldMatchList` [ Task 1 (mustDesc "First") Todo t1 t1
-                            , Task 2 (mustDesc "Second") Todo t2 t2
+          `shouldMatchList` [ newTask 1 (mustDesc "First") t1
+                            , newTask 2 (mustDesc "Second") t2
                             ]
 
     describe "markTask" $ do
@@ -65,7 +65,7 @@ spec = do
         tid <- saveTask path (mustDesc "Buy milk") t1
         markTask path tid Done t2
         fetchTasks path
-          `shouldReturn` [Task 1 (mustDesc "Buy milk") Done t1 t2]
+          `shouldReturn` [setStatus Done t2 (newTask 1 (mustDesc "Buy milk") t1)]
 
       it "leaves other tasks unchanged" $ \path -> do
         id1 <- saveTask path (mustDesc "First") t1
@@ -73,15 +73,21 @@ spec = do
         markTask path id1 InProgress t2
         tasks <- fetchTasks path
         tasks
-          `shouldMatchList` [ Task 1 (mustDesc "First") InProgress t1 t2
-                            , Task 2 (mustDesc "Second") Todo t1 t1
+          `shouldMatchList` [ setStatus InProgress t2 (newTask 1 (mustDesc "First") t1)
+                            , newTask 2 (mustDesc "Second") t1
                             ]
 
       it "does nothing when the task ID does not exist" $ \path -> do
         _ <- saveTask path (mustDesc "First") t1
         markTask path 99 Done t2
         fetchTasks path
-          `shouldReturn` [Task 1 (mustDesc "First") Todo t1 t1]
+          `shouldReturn` [newTask 1 (mustDesc "First") t1]
+
+      it "clamps updatedAt to createdAt when marked with an earlier timestamp" $ \path -> do
+        tid <- saveTask path (mustDesc "First") t2
+        markTask path tid Done t1
+        fetchTasks path
+          `shouldReturn` [setStatus Done t2 (newTask 1 (mustDesc "First") t2)]
 
     describe "fetchTasksBy" $ do
       it "filters tasks by predicate" $ \path -> do
@@ -89,9 +95,9 @@ spec = do
         id2 <- saveTask path (mustDesc "Done task") t1
         markTask path id2 Done t2
         fetchTasksBy (\t -> t.status == Todo) path
-          `shouldReturn` [Task id1 (mustDesc "Todo task") Todo t1 t1]
+          `shouldReturn` [newTask id1 (mustDesc "Todo task") t1]
         fetchTasksBy (\t -> t.status == Done) path
-          `shouldReturn` [Task id2 (mustDesc "Done task") Done t1 t2]
+          `shouldReturn` [setStatus Done t2 (newTask id2 (mustDesc "Done task") t1)]
 
   describe "properties" $ do
     prop "no two tasks have the same ID" $ \(descriptions :: [String]) -> ioProperty $

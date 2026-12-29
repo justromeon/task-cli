@@ -25,7 +25,7 @@ saveTask :: FilePath -> Description -> UTCTime -> IO Natural
 saveTask path desc now = do
   tasks <- fetchTasks path
   let newId = succ $ foldr (\t currentMax -> max t.id currentMax) 0 tasks
-  encodeFile path (Task newId desc Todo now now : tasks)
+  encodeFile path (newTask newId desc now : tasks)
   pure newId
 
 markTask :: FilePath -> Natural -> Status -> UTCTime -> IO ()
@@ -33,4 +33,4 @@ markTask path tId s now = do
   tasks <- fetchTasks path
   case find (\t -> t.id == tId) tasks of
     Nothing -> pure ()
-    Just task -> encodeFile path $ task{status = s, updatedAt = now} : (delete task tasks)
+    Just task -> encodeFile path (setStatus s now task : delete task tasks)

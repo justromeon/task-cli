@@ -22,7 +22,7 @@ pretty tasks = do
         "#%-4d %-10s %s\n"
         t.id
         (show t.status)
-        (T.unpack (unDescription t.description))
+        (T.unpack $ unDescription t.description)
 
 main :: IO ()
 main = do
