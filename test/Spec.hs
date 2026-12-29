@@ -1,9 +1,10 @@
 module Main (main) where
 
+import Test.Hspec
+
 import CLISpec qualified
 import StorageSpec qualified
 import TaskSpec qualified
-import Test.Hspec
 
 main :: IO ()
 main = hspec $ do

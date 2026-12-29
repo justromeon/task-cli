@@ -6,6 +6,7 @@ import Data.List (delete, find)
 import Data.Time (UTCTime)
 import Numeric.Natural (Natural)
 import System.IO.Error (isDoesNotExistError)
+
 import Task
 
 fetchTasks :: FilePath -> IO [Task]

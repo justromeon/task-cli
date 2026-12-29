@@ -3,6 +3,7 @@ module CLI where
 import Data.Text qualified as T
 import Numeric.Natural (Natural)
 import Options.Applicative
+
 import Task
 
 data Command

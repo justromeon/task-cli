@@ -1,10 +1,11 @@
 module CLISpec (spec) where
 
-import CLI
 import Data.Text (Text)
 import Options.Applicative
-import Task
 import Test.Hspec
+
+import CLI
+import Task
 
 parse :: [String] -> Maybe Command
 parse args = case execParserPure defaultPrefs (info commandParser mempty) args of

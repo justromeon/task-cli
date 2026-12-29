@@ -1,13 +1,14 @@
 module Main (main) where
 
-import CLI
 import Control.Monad (forM_)
 import Data.Text qualified as T
 import Data.Time (getCurrentTime)
 import Options.Applicative
+import Text.Printf (printf)
+
+import CLI
 import Storage
 import Task
-import Text.Printf (printf)
 
 defaultStorePath :: FilePath
 defaultStorePath = "./tasks.json"

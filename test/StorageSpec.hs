@@ -6,13 +6,14 @@ import Data.Maybe (mapMaybe)
 import Data.Text (Text)
 import Data.Text qualified as T
 import Data.Time (UTCTime (..), addUTCTime, fromGregorian)
-import Storage
 import System.Directory (getTemporaryDirectory, removePathForcibly)
 import System.IO (hClose, openTempFile)
-import Task
 import Test.Hspec
 import Test.Hspec.QuickCheck (prop)
 import Test.QuickCheck (NonNegative (..), ioProperty)
+
+import Storage
+import Task
 
 t1, t2 :: UTCTime
 t1 = UTCTime (fromGregorian 2026 1 1) 0

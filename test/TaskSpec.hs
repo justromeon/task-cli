@@ -2,8 +2,9 @@ module TaskSpec (spec) where
 
 import Data.Either (isLeft)
 import Data.Time (UTCTime (..), fromGregorian)
-import Task
 import Test.Hspec
+
+import Task
 
 t1, t2 :: UTCTime
 t1 = UTCTime (fromGregorian 2026 1 1) 0
