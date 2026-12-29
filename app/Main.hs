@@ -19,9 +19,9 @@ pretty tasks = do
     then putStrLn "No tasks found."
     else forM_ tasks $ \t ->
       printf
-        "#%-4d %-10s %s\n"
+        "#%-4d %-12s %s\n"
         t.id
-        (show t.status)
+        (T.unpack $ statusToText t.status)
         (T.unpack $ unDescription t.description)
 
 main :: IO ()
@@ -30,6 +30,6 @@ main = do
   now <- getCurrentTime
   case cmd of
     Add desc -> saveTask defaultStorePath desc now >>= (\n -> putStrLn $ "Task added successfully (ID: " <> show n <> ")")
-    Mark tId s -> markTask defaultStorePath tId s now >> (putStrLn $ "Task " <> show tId <> " is now " <> show s)
+    Mark tId s -> markTask defaultStorePath tId s now >> (putStrLn $ "Task " <> show tId <> " is now " <> T.unpack (statusToText s))
     List Nothing -> fetchTasks defaultStorePath >>= pretty
     List (Just s) -> fetchTasksBy (\t -> t.status == s) defaultStorePath >>= pretty

@@ -12,7 +12,7 @@ data Command
   deriving (Eq, Show)
 
 statusParser :: Parser Status
-statusParser = argument (eitherReader mkStatus) (metavar "STATUS")
+statusParser = argument (eitherReader (mkStatus . T.pack)) (metavar "STATUS")
 
 descriptionParser :: Parser Description
 descriptionParser = argument (eitherReader (mkDescription . T.pack)) (metavar "TASK")

@@ -24,6 +24,15 @@ spec = do
       mkStatus "done " `shouldSatisfy` isLeft
       mkStatus "unknown" `shouldSatisfy` isLeft
 
+  describe "statusToText" $ do
+    it "renders statuses to their text representation" $ do
+      statusToText Todo `shouldBe` "todo"
+      statusToText InProgress `shouldBe` "in-progress"
+      statusToText Done `shouldBe` "done"
+
+    it "round-trips with mkStatus" $ do
+      mapM_ (\s -> mkStatus (statusToText s) `shouldBe` Right s) [Todo, InProgress, Done]
+
   describe "mkDescription" $ do
     it "parses non-empty descriptions and trims whitespace" $ do
       fmap unDescription (mkDescription "Buy milk") `shouldBe` Right "Buy milk"

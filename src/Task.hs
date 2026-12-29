@@ -5,6 +5,7 @@ module Task (
   Status (..),
   Description,
   mkStatus,
+  statusToText,
   mkDescription,
   unDescription,
   newTask,
@@ -65,17 +66,20 @@ data Status
 instance FromJSON Status where
   parseJSON =
     withText "Status" $
-      either fail pure . mkStatus . T.unpack
+      either fail pure . mkStatus
 
 instance ToJSON Status where
-  toJSON = \case
-    Todo -> "todo"
-    InProgress -> "in-progress"
-    Done -> "done"
+  toJSON = toJSON . statusToText
 
-mkStatus :: String -> Either String Status
+mkStatus :: Text -> Either String Status
 mkStatus = \case
   "todo" -> Right Todo
   "in-progress" -> Right InProgress
   "done" -> Right Done
   _ -> Left "expected: todo, in-progress, done"
+
+statusToText :: Status -> Text
+statusToText = \case
+  Todo -> "todo"
+  InProgress -> "in-progress"
+  Done -> "done"
