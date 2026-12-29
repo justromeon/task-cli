@@ -1,20 +1,35 @@
 module Main (main) where
 
 import CLI
+import Control.Monad (forM_)
+import Data.Text qualified as T
 import Data.Time (getCurrentTime)
 import Options.Applicative
 import Storage
 import Task
+import Text.Printf (printf)
 
 defaultStorePath :: FilePath
 defaultStorePath = "./tasks.json"
+
+pretty :: [Task] -> IO ()
+pretty tasks = do
+  putStrLn "\n\nTASKS"
+  if null tasks
+    then putStrLn "No tasks found."
+    else forM_ tasks $ \t ->
+      printf
+        "#%-4d %-10s %s\n"
+        t.id
+        (show t.status)
+        (T.unpack t.description)
 
 main :: IO ()
 main = do
   cmd <- execParser $ info (commandParser <**> helper) (progDesc "Manage tasks from the command line")
   now <- getCurrentTime
   case cmd of
-    Add desc -> saveTask defaultStorePath desc now
-    Mark tId s -> markTask defaultStorePath tId s now
-    List Nothing -> (fetchTasks defaultStorePath) >>= mapM_ print
-    List (Just s) -> fetchTasksBy (\t -> t.status == s) defaultStorePath >>= mapM_ print
+    Add desc -> saveTask defaultStorePath desc now >>= (\n -> putStrLn $ "Task added successfully (ID: " <> show n <> ")")
+    Mark tId s -> markTask defaultStorePath tId s now >> (putStrLn $ "Task " <> show tId <> " is now " <> show s)
+    List Nothing -> fetchTasks defaultStorePath >>= pretty
+    List (Just s) -> fetchTasksBy (\t -> t.status == s) defaultStorePath >>= pretty

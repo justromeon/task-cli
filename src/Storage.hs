@@ -22,11 +22,12 @@ fetchTasksBy cond path = do
     Right Nothing -> fail ("Failed to parse JSON in " <> path)
     Right (Just tasks) -> pure $ filter cond tasks
 
-saveTask :: FilePath -> Text -> UTCTime -> IO ()
+saveTask :: FilePath -> Text -> UTCTime -> IO Natural
 saveTask path desc now = do
   tasks <- fetchTasks path
   let newId = succ $ foldr (\t currentMax -> max t.id currentMax) 0 tasks
   encodeFile path (Task newId desc Todo now now : tasks)
+  pure newId
 
 markTask :: FilePath -> Natural -> Status -> UTCTime -> IO ()
 markTask path tId s now = do
