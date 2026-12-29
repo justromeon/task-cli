@@ -54,7 +54,10 @@ executable task-cli
 test-suite task-cli-test
     import:           warnings
     default-language: GHC2021
-    -- other-modules:
+    other-modules:
+        TaskSpec,
+        CLISpec,
+        StorageSpec
     -- other-extensions:
     type:             exitcode-stdio-1.0
     hs-source-dirs:   test
