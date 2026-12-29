@@ -45,7 +45,8 @@ executable task-cli
         base ^>=4.20.2.0,
         task-cli,
         optparse-applicative,
-        time
+        time,
+        text
 
     hs-source-dirs:   app
     default-language: GHC2021
@@ -62,6 +63,8 @@ test-suite task-cli-test
         base ^>=4.20.2.0,
         task-cli,
         text,
+        time,
+        directory,
         optparse-applicative,
         hspec,
         QuickCheck
