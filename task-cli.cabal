@@ -55,4 +55,8 @@ test-suite task-cli-test
     main-is:          Spec.hs
     build-depends:
         base ^>=4.20.2.0,
-        task-cli
+        task-cli,
+        text,
+        optparse-applicative,
+        hspec,
+        QuickCheck
