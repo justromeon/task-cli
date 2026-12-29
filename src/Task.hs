@@ -1,4 +1,4 @@
-module Task where
+module Task (Task, Status (..), mkStatus) where
 
 import Data.Text (Text)
 import Data.Time (UTCTime)
@@ -18,3 +18,10 @@ data Status
   | InProgress
   | Done
   deriving (Eq, Show)
+
+mkStatus :: String -> Either String Status
+mkStatus = \case
+  "todo" -> Right Todo
+  "in-progress" -> Right InProgress
+  "done" -> Right Done
+  _ -> Left "expected: todo, in-progress, done"
