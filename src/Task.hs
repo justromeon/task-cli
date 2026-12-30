@@ -42,7 +42,7 @@ newtype Description = Description Text
   deriving (Eq, Show)
 
 instance FromJSON Description where
-  parseJSON = fmap Description . parseJSON
+  parseJSON = withText "Description" (either fail pure . mkDescription)
 
 instance ToJSON Description where
   toJSON (Description t) = toJSON t
@@ -64,9 +64,7 @@ data Status
   deriving (Eq, Show)
 
 instance FromJSON Status where
-  parseJSON =
-    withText "Status" $
-      either fail pure . mkStatus
+  parseJSON = withText "Status" (either fail pure . mkStatus)
 
 instance ToJSON Status where
   toJSON = toJSON . statusToText
