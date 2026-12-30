@@ -3,7 +3,6 @@ module Main (main) where
 import Control.Monad (forM_)
 import Data.Text qualified as T
 import Data.Time (getCurrentTime)
-import Options.Applicative
 import Text.Printf (printf)
 
 import CLI
@@ -27,7 +26,7 @@ pretty tasks = do
 
 main :: IO ()
 main = do
-  cmd <- execParser $ info (commandParser <**> helper) (progDesc "Manage tasks from the command line")
+  cmd <- parseCommand
   now <- getCurrentTime
   case cmd of
     Add desc -> saveTask defaultStorePath desc now >>= (\n -> putStrLn $ "Task added successfully (ID: " <> show n <> ")")

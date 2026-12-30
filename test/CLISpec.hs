@@ -8,7 +8,7 @@ import CLI
 import Task
 
 parse :: [String] -> Maybe Command
-parse args = case execParserPure defaultPrefs (info commandParser mempty) args of
+parse args = case execParserPure defaultPrefs cliParserInfo args of
   Success cmd -> Just cmd
   _ -> Nothing
 

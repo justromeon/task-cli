@@ -1,4 +1,8 @@
-module CLI where
+module CLI (
+  Command (..),
+  cliParserInfo,
+  parseCommand,
+) where
 
 import Data.Text qualified as T
 import Numeric.Natural (Natural)
@@ -18,18 +22,29 @@ statusParser = argument (eitherReader (mkStatus . T.pack)) (metavar "STATUS")
 descriptionParser :: Parser Description
 descriptionParser = argument (eitherReader (mkDescription . T.pack)) (metavar "TASK")
 
-add :: Parser Command
-add = Add <$> descriptionParser
+addParser :: Parser Command
+addParser = Add <$> descriptionParser
 
-mark :: Parser Command
-mark = Mark <$> argument auto (metavar "ID") <*> statusParser
+markParser :: Parser Command
+markParser = Mark <$> argument auto (metavar "ID") <*> statusParser
 
-list :: Parser Command
-list = List <$> optional statusParser
+listParser :: Parser Command
+listParser = List <$> optional statusParser
 
 commandParser :: Parser Command
 commandParser =
   hsubparser $
-    (command "add" $ info add $ progDesc "Add a task")
-      <> (command "mark" $ info mark $ progDesc "Change status of a task")
-      <> (command "list" $ info list $ progDesc "List all tasks or by status")
+    mconcat
+      [ command "add" (info addParser (progDesc "Add a task"))
+      , command "mark" (info markParser (progDesc "Change status of a task"))
+      , command "list" (info listParser (progDesc "List all tasks or by status"))
+      ]
+
+cliParserInfo :: ParserInfo Command
+cliParserInfo =
+  info
+    (commandParser <**> helper)
+    (progDesc "Manage tasks from the command line")
+
+parseCommand :: IO Command
+parseCommand = execParser cliParserInfo
