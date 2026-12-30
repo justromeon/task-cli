@@ -17,7 +17,6 @@ common shared
     ghc-options: -Wall
     build-depends:
         base ^>=4.20.2.0,
-        optparse-applicative,
         text,
         time
 
@@ -29,7 +28,8 @@ library
         Storage,
         Task
     build-depends:
-        aeson
+        aeson,
+        optparse-applicative
 
 executable task-cli
     import:           shared
@@ -50,5 +50,6 @@ test-suite task-cli-test
     build-depends:
         directory,
         hspec,
+        optparse-applicative,
         QuickCheck,
         task-cli
